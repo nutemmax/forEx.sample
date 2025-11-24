@@ -142,7 +142,7 @@ class CounterAttackingQueensFast:
             self.space_diag4
         ]
     
-    def change_state(self, pillar_cords, new_height):
+    def edit_height(self, pillar_cords, new_height):
         y, x = pillar_cords
         # Update state
         old_height = self.state[y][x]
@@ -175,7 +175,15 @@ class CounterAttackingQueensFast:
         self.space_diag2[(x - y, x + new_height)] += 1      
         self.space_diag3[(x + y, x - new_height)] += 1   
         self.space_diag4[(x + y, x + new_height)] += 1
-        return 
+        return
+    
+    def swap_heights(self, y1, x1, y2, x2):
+        z1 = self.state[y1][x1]
+        z2 = self.state[y2][x2]
+
+        self.edit_height((y1,x1), z2)
+        self.edit_height((y2,x2), z1)
+        
 
     def compute_energy(self):
         # Compute attacking queens from the current state
