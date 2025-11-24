@@ -1,0 +1,174 @@
+from collections import defaultdict
+
+def countAttackingQueensSlow(state):
+    """
+    Calculate the energy (number of attacking queen pairs) for a 3D N-queens configuration.
+    It assumes that the state representation follows the heigh-matrix model.
+    
+    Args:
+        board: 2D array of pillars, where the each value represents the position of the queen on that pillar
+        
+    Returns:
+        int: Number of pairs of queens attacking each other
+    """
+    N = len(state)
+    conflicts = 0
+
+    queens = []
+    for row in range(N):
+        for col in range(N):
+                queens.append((col,row,state[row][col]))
+    
+    # Check all pairs of queens
+    for i in range(len(queens)):
+        for j in range(i + 1, len(queens)):
+            x1, y1, z1 = queens[i]
+            x2, y2, z2 = queens[j]
+            dx = abs(x1-x2)
+            dy = abs(y1-y2)
+            dz = abs(z1-z2)
+            
+            # Same z-axis
+            if dx == 0 and dy == 0:
+                conflicts += 1
+                continue
+            
+            # Same x-axis (same row in y direction)
+            if dy==0 and dz == 0:
+                conflicts += 1
+                continue
+            
+            # Same y-axis (same row in z direction)
+            if dz == 0 and dx == 0:
+                conflicts += 1
+                continue
+            
+            # Face diagonals (2D diagonals on xy, xz, yz planes)
+            # XY plane diagonal
+            if dx == dy and dz == 0:
+                conflicts += 1
+                continue
+            
+            # XZ plane diagonal
+            if dx == dz and dy == 0:
+                conflicts += 1
+                continue
+            
+            # YZ plane diagonal
+            if dy == dz and dx == 0:
+                conflicts += 1
+                continue
+            
+            # Space diagonals (3D diagonals through the cube)
+            # All three dimensions change by the same amount
+            if dx == dy == dz:
+                conflicts += 1
+                continue
+    
+    return conflicts
+
+class CounterAttackingQueensFast:
+
+    def __init__(self, state):
+        self.state = state
+        self.N = len(state)
+    
+        # Dictionaries to count queens on each attacking line
+        # Using defaultdict to automatically initialize counts to 0
+        self.x_lines = defaultdict(int)  # Horizontal lines in x direction (same y, z)
+        self.y_lines = defaultdict(int)  # Horizontal lines in y direction (same x, z)
+        
+        self.xy_diag = defaultdict(int)  # XY plane diagonals (z fixed)
+        self.xz_diag = defaultdict(int)  # XZ plane diagonals (y fixed)
+        self.yz_diag = defaultdict(int)  # YZ plane diagonals (x fixed)
+        
+        self.space_diag1 = defaultdict(int)  # 3D diagonal: x+y+z constant
+        self.space_diag2 = defaultdict(int)  # 3D diagonal: x+y-z constant
+        self.space_diag3 = defaultdict(int)  # 3D diagonal: x-y+z constant
+        self.space_diag4 = defaultdict(int)  # 3D diagonal: x-y-z constant
+
+        # Count queens on each line
+        for row in range(self.N):
+            for col in range(self.N):
+
+                x = col
+                y = row
+                z = state[row][col]
+                
+                
+                # Pillars
+                self.x_lines[(y, z)] += 1  # Line parallel to x-axis
+                self.y_lines[(x, z)] += 1  # Line parallel to y-axis
+                
+                # Face diagonals
+                self.xy_diag[(x - y, z)] += 1      # XY plane diagonal (slope +1)
+                self.xy_diag[(x + y, z, 'alt')] += 1  # XY plane diagonal (slope -1)
+                
+                self.xz_diag[(x - z, y)] += 1      # XZ plane diagonal (slope +1)
+                self.xz_diag[(x + z, y, 'alt')] += 1  # XZ plane diagonal (slope -1)
+                
+                self.yz_diag[(y - z, x)] += 1      # YZ plane diagonal (slope +1)
+                self.yz_diag[(y + z, x, 'alt')] += 1  # YZ plane diagonal (slope -1)
+                
+                # Space diagonals (all 4 types)
+                self.space_diag1[(x - y, x - z)] += 1      # (+1, +1, +1) direction
+                self.space_diag2[(x - y, x + z)] += 1      # (+1, +1, -1) direction
+                self.space_diag3[(x + y, x - z)] += 1      # (+1, -1, +1) direction
+                self.space_diag4[(x + y, x + z)] += 1      # (+1, -1, -1) direction
+
+        self.all_lines = [
+            self.x_lines,
+            self.y_lines,
+            self.xy_diag,
+            self.xz_diag,
+            self.yz_diag,
+            self.space_diag1,
+            self.space_diag2,
+            self.space_diag3,
+            self.space_diag4
+        ]
+    
+    def change_state(self, pillar_cords, new_height):
+        y, x = pillar_cords
+        # Update state
+        old_height = self.state[y][x]
+        self.state[y][x] = new_height
+
+        # Update counters old height
+        self.x_lines[(y, old_height)] -= 1 
+        self.y_lines[(x, old_height)] -= 1
+        self.xy_diag[(x - y, old_height)] -= 1 
+        self.xy_diag[(x + y, old_height, 'alt')] -= 1 
+        self.xz_diag[(x - old_height, y)] -= 1    
+        self.xz_diag[(x + old_height, y, 'alt')] -= 1  
+        self.yz_diag[(y - old_height, x)] -= 1      
+        self.yz_diag[(y + old_height, x, 'alt')] -= 1
+        self.space_diag1[(x - y, x - old_height)] -= 1      
+        self.space_diag2[(x - y, x + old_height)] -= 1      
+        self.space_diag3[(x + y, x - old_height)] -= 1   
+        self.space_diag4[(x + y, x + old_height)] -= 1
+
+        #Update counters new height        
+        self.x_lines[(y, new_height)] += 1 
+        self.y_lines[(x, new_height)] += 1  
+        self.xy_diag[(x - y, new_height)] += 1 
+        self.xy_diag[(x + y, new_height, 'alt')] += 1 
+        self.xz_diag[(x - new_height, y)] += 1    
+        self.xz_diag[(x + new_height, y, 'alt')] += 1  
+        self.yz_diag[(y - new_height, x)] += 1      
+        self.yz_diag[(y + new_height, x, 'alt')] += 1  
+        self.space_diag1[(x - y, x - new_height)] += 1      
+        self.space_diag2[(x - y, x + new_height)] += 1      
+        self.space_diag3[(x + y, x - new_height)] += 1   
+        self.space_diag4[(x + y, x + new_height)] += 1
+        return 
+
+    def compute_energy(self):
+        # Compute attacking queens from the current state
+        conflicts = 0
+        for line_dict in enumerate(self.all_lines):
+            for count in line_dict.values():
+                if count > 1:
+                    conflicts += count * (count - 1) // 2
+    
+        return conflicts
