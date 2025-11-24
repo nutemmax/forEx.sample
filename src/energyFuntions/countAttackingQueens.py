@@ -5,6 +5,9 @@ def countAttackingQueensSlow(state):
     Calculate the energy (number of attacking queen pairs) for a 3D N-queens configuration.
     It assumes that the state representation follows the heigh-matrix model.
     
+    - Time complexity: O(N^2)
+    - Space complexity: O(1)
+    
     Args:
         board: 2D array of pillars, where the each value represents the position of the queen on that pillar
         
@@ -68,6 +71,17 @@ def countAttackingQueensSlow(state):
     return conflicts
 
 class CounterAttackingQueensFast:
+    """
+    Stateful model to calculate the energy (number of attacking queen pairs) for a 3D N-queens configuration.
+    It assumes that the state representation follows the heigh-matrix model.
+    
+    - Time complexity: O(N^2) for initialization, then O(1)
+    - Space complexity: O(N^2)
+    
+    Args:
+        board: 2D array of pillars, where the each value represents the position of the queen on that pillar
+        
+    """ 
 
     def __init__(self, state):
         self.state = state
