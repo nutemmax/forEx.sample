@@ -84,7 +84,8 @@ class CounterAttackingQueensFast:
     """ 
 
     def __init__(self, state):
-        self.state = state
+        from copy import deepcopy
+        self.state = deepcopy(state)
         self.N = len(state)
     
         # Dictionaries to count queens on each attacking line
@@ -188,7 +189,7 @@ class CounterAttackingQueensFast:
     def compute_energy(self):
         # Compute attacking queens from the current state
         conflicts = 0
-        for line_dict in enumerate(self.all_lines):
+        for line_dict in self.all_lines:
             for count in line_dict.values():
                 if count > 1:
                     conflicts += count * (count - 1) // 2
