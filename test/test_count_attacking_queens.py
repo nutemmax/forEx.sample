@@ -4,6 +4,23 @@ from src.energyFuntions.countAttackingQueens import *
 
 class TestSum(unittest.TestCase):
 
+    def testNaiveCase(self):
+        state = [
+            [0]
+        ]
+        counter = CounterAttackingQueensFast(state)
+        assert 0 == countAttackingQueensSlow(state) == counter.compute_energy()
+    
+    def testNaiveCase2(self):
+        state = [
+            [0,1],
+            [1,0]
+        ]
+        counter = CounterAttackingQueensFast(state)
+
+        expected_result = 6 
+        assert expected_result == countAttackingQueensSlow(state) == counter.compute_energy()
+
     def testNaiveEnergy(self):
         state = [
                 [0,3,2,1],
