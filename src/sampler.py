@@ -9,6 +9,7 @@ class MonteCarloMarkov:
         self.seed=seed
         self.move_size=move_size # I will select a certain set of i j pairs and propose new configuration. If move_size=1 just one queen is selected, if move size>1 then multiple queens will be selected. I will compute 
         self.K_prime=None
+        self.metropolis_hasting_prob=-1
         self.energy_history=[]
     def initialize_matrix_of_coordinates(self):
         if self.seed is None:
@@ -81,14 +82,17 @@ class MonteCarloMarkov:
             self.delta_energy=energy_prime-self.energy_old
             metropolis_hasting_ratio=np.exp(-self.beta*self.delta_energy)
             metropolis_hating_prob=np.minimum(1, metropolis_hasting_ratio)
+            self.metropolis_hasting_prob=metropolis_hating_prob
             u = np.random.rand(self.batc_dimension)
 
             # Accept if u < alpha
             accept = (u < metropolis_hating_prob).astype(int)  # 1 = accepted, 0 = rejected
+            self.number_acept=np.sum(accept)/len(accept)
+            self.number_reject=1-self.number_acept
             mask = accept[:, None, None]
             self.K = np.where(mask, self.K_prime, self.K)  
-            self.energy_old=energy_prime
-            self.energy_history.append(energy_prime)
+            self.energy_old = self.batch_energy_vectorized(self.K)
+            self.energy_history.append(self.energy_old)
     def run_metropolis_hasting_first_question(self, its=10000,tollerance=None):
         if its==None:
             its=10000
@@ -99,9 +103,16 @@ class MonteCarloMarkov:
         self.initialize_matrix_of_coordinates()
         self.E_init=self.batch_energy_vectorized(self.K) #so we know what the energy is exmplicitally, not that this is a vector, one for each independent sample
         self.energy_history.append(self.E_init)#this is the first elemenent in the energy history
-        for _ in tqdm(range(its)):
+        self.acept_reject=0
+        pbar=tqdm(range(its))
+        for _ in pbar:
             self.propose_trial_moves() # we propose a new move
             self.compute_Delta_E_and_do_acept_reject() # we compute delta E and do the metropolis hasting acept reject scheme
+            self.acept_reject=self.acept_reject+self.number_acept
+            if _%1000==0:
+                pbar.set_description(f"Step {_}, val={self.energy_prime}")
+
+        self.acept_reject=self.acept_reject/its
             
 
 
