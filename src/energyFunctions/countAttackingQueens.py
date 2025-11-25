@@ -142,40 +142,88 @@ class CounterAttackingQueensFast:
             self.space_diag3,
             self.space_diag4
         ]
+
+        self.contacts = {}
+
+
+        conflicts = 0
+        for name, line_dict in enumerate(self.all_lines):
+            for key, count in line_dict.items():
+                if count > 1:
+                    conflicts += count * (count - 1) // 2
+                    self.contacts.update({(name, key): count})
+    
+        self.energy = conflicts
+
+
     
     def edit_height(self, pillar_cords, new_height):
         y, x = pillar_cords
+
         # Update state
         old_height = self.state[y][x]
         self.state[y][x] = new_height
+        
+        def decrement_counter(idx, argument):
+            """Decrement counter and update energy when removing a queen from a line."""
+            count_before = self.all_lines[idx][argument]
+            self.all_lines[idx][argument] -= 1
+            count_after = self.all_lines[idx][argument]
 
-        # Update counters old height
-        self.x_lines[(y, old_height)] -= 1 
-        self.y_lines[(x, old_height)] -= 1
-        self.xy_diag[(x - y, old_height)] -= 1 
-        self.xy_diag[(x + y, old_height, 'alt')] -= 1 
-        self.xz_diag[(x - old_height, y)] -= 1    
-        self.xz_diag[(x + old_height, y, 'alt')] -= 1  
-        self.yz_diag[(y - old_height, x)] -= 1      
-        self.yz_diag[(y + old_height, x, 'alt')] -= 1
-        self.space_diag1[(x - y, x - old_height)] -= 1      
-        self.space_diag2[(x - y, x + old_height)] -= 1      
-        self.space_diag3[(x + y, x - old_height)] -= 1   
-        self.space_diag4[(x + y, x + old_height)] -= 1
+            # Update energy: removing one queen from k queens removes (k-1) conflicts
+            if count_before > 1:
+                self.energy -= (count_before - 1)
+                
+                if count_after > 1:
+                    self.contacts[(idx, argument)] = count_after
+                else:
+                    self.contacts.pop((idx, argument))
+        
+        def increment_counter(idx, argument):
+            """Increment counter and update energy when adding a queen to a line."""
+            count_before = self.all_lines[idx][argument]
+            self.all_lines[idx][argument] += 1
+            count_after = self.all_lines[idx][argument]
 
-        #Update counters new height        
-        self.x_lines[(y, new_height)] += 1 
-        self.y_lines[(x, new_height)] += 1  
-        self.xy_diag[(x - y, new_height)] += 1 
-        self.xy_diag[(x + y, new_height, 'alt')] += 1 
-        self.xz_diag[(x - new_height, y)] += 1    
-        self.xz_diag[(x + new_height, y, 'alt')] += 1  
-        self.yz_diag[(y - new_height, x)] += 1      
-        self.yz_diag[(y + new_height, x, 'alt')] += 1  
-        self.space_diag1[(x - y, x - new_height)] += 1      
-        self.space_diag2[(x - y, x + new_height)] += 1      
-        self.space_diag3[(x + y, x - new_height)] += 1   
-        self.space_diag4[(x + y, x + new_height)] += 1
+            # Update energy: adding one queen to k queens adds k new conflicts
+            if count_after > 1:
+                self.energy += count_before
+                self.contacts[(idx, argument)] = count_after
+
+        elements_to_decrease = [
+            (0, (y, old_height)),
+            (1, (x, old_height)),
+            (2, (x - y, old_height)),
+            (2, (x + y, old_height, 'alt')),
+            (3, (x - old_height, y)),
+            (3, (x + old_height, y, 'alt') ),
+            (4, (y - old_height, x) ),
+            (4, (y + old_height, x, 'alt')),
+            (5, (x - y, x - old_height)),
+            (6, (x - y, x + old_height) ),
+            (7, (x + y, x - old_height)),
+            (8, (x + y, x + old_height)),
+        ]
+        for idx, argument in elements_to_decrease:
+            decrement_counter(idx, argument)
+
+        elements_to_increase = [
+            (0, (y, new_height)),
+            (1, (x, new_height)),
+            (2, (x - y, new_height)),
+            (2, (x + y, new_height, 'alt')),
+            (3, (x - new_height, y)),
+            (3, (x + new_height, y, 'alt') ),
+            (4, (y - new_height, x) ),
+            (4, (y + new_height, x, 'alt')),
+            (5, (x - y, x - new_height)),
+            (6, (x - y, x + new_height) ),
+            (7, (x + y, x - new_height)),
+            (8, (x + y, x + new_height)),
+        ]
+        for idx, element in elements_to_increase:
+            increment_counter(idx, element)
+
         return
     
     def swap_heights(self, y1, x1, y2, x2):
@@ -184,14 +232,6 @@ class CounterAttackingQueensFast:
 
         self.edit_height((y1,x1), z2)
         self.edit_height((y2,x2), z1)
-        
 
     def compute_energy(self):
-        # Compute attacking queens from the current state
-        conflicts = 0
-        for line_dict in self.all_lines:
-            for count in line_dict.values():
-                if count > 1:
-                    conflicts += count * (count - 1) // 2
-    
-        return conflicts
+        return self.energy
