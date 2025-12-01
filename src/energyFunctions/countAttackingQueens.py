@@ -87,6 +87,8 @@ class CounterAttackingQueensFast:
         from copy import deepcopy
         self.state = deepcopy(state)
         self.N = len(state)
+
+        self.last_move = None # Makes it easier to revert move in case of rejection of a move
     
         # Dictionaries to count queens on each attacking line
         # Using defaultdict to automatically initialize counts to 0
@@ -125,7 +127,13 @@ class CounterAttackingQueensFast:
                 self.yz_diag[(y - z, x)] += 1      # YZ plane diagonal (slope +1)
                 self.yz_diag[(y + z, x, 'alt')] += 1  # YZ plane diagonal (slope -1)
                 
-                # corrected 3d diagonals
+                # Space diagonals (all 4 types)
+                # self.space_diag1[(x - y, x - z)] += 1      # (+1, +1, +1) direction
+                # self.space_diag2[(x - y, x + z)] += 1      # (+1, +1, -1) direction
+                # self.space_diag3[(x + y, x - z)] += 1      # (+1, -1, +1) direction
+                # self.space_diag4[(x + y, x + z)] += 1      # (+1, -1, -1) direction
+
+                # corrected
                 self.space_diag1[(x - y, y - z)] += 1      # (+,+,+)
                 self.space_diag2[(x - y, y + z)] += 1      # (+,+,-)
                 self.space_diag3[(x + y, y - z)] += 1      # (+,-,+)
@@ -163,6 +171,9 @@ class CounterAttackingQueensFast:
         # Update state
         old_height = self.state[y][x]
         self.state[y][x] = new_height
+
+        # Store last move
+        self.last_move = ("edit", y,x,old_height)
         
         def decrement_counter(idx, argument):
             """Decrement counter and update energy when removing a queen from a line."""
@@ -199,6 +210,10 @@ class CounterAttackingQueensFast:
             (3, (x + old_height, y, 'alt') ),
             (4, (y - old_height, x) ),
             (4, (y + old_height, x, 'alt')),
+            # (5, (x - y, x - old_height)),
+            # (6, (x - y, x + old_height) ),
+            # (7, (x + y, x - old_height)),
+            # (8, (x + y, x + old_height)),
             (5, (x - y, y - old_height)),          # 3D (+,+,+)
             (6, (x - y, y + old_height)),          # 3D (+,+,-)
             (7, (x + y, y - old_height)),          # 3D (+,-,+)
@@ -216,6 +231,11 @@ class CounterAttackingQueensFast:
             (3, (x + new_height, y, 'alt') ),
             (4, (y - new_height, x) ),
             (4, (y + new_height, x, 'alt')),
+            # (5, (x - y, x - new_height)),
+            # (6, (x - y, x + new_height) ),
+            # (7, (x + y, x - new_height)),
+            # (8, (x + y, x + new_height)),
+
             (5, (x - y, y - new_height)),          # 3D (+,+,+)
             (6, (x - y, y + new_height)),          # 3D (+,+,-)
             (7, (x + y, y - new_height)),          # 3D (+,-,+)
@@ -232,6 +252,23 @@ class CounterAttackingQueensFast:
 
         self.edit_height((y1,x1), z2)
         self.edit_height((y2,x2), z1)
+
+        self.last_move = ("swap", y1, x1, y2, x2)
+
+    def revert_last_move(self):
+        last_move = self.last_move
+
+        if self.last_move[0] == "edit":
+            _, y, x, old_height = self.last_move
+            self.edit_height((y,x),old_height)
+            return
+        if self.last_move[0] == "swap":
+            _, y1, x1, y2, x2 = self.last_move
+            self.swap_heights(y2, x2, y1, x1)
+
+        self.last_move = last_move # It will get canceled when editing the state, so I restore it
+        
+
 
     def compute_energy(self):
         return self.energy
