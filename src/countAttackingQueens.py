@@ -126,16 +126,10 @@ class CounterAttackingQueensFast:
                 self.yz_diag[(y + z, x, 'alt')] += 1  # YZ plane diagonal (slope -1)
                 
                 # Space diagonals (all 4 types)
-                # self.space_diag1[(x - y, x - z)] += 1      # (+1, +1, +1) direction
-                # self.space_diag2[(x - y, x + z)] += 1      # (+1, +1, -1) direction
-                # self.space_diag3[(x + y, x - z)] += 1      # (+1, -1, +1) direction
-                # self.space_diag4[(x + y, x + z)] += 1      # (+1, -1, -1) direction
-
-                # corrected
-                self.space_diag1[(x - y, y - z)] += 1      # (+,+,+)
-                self.space_diag2[(x - y, y + z)] += 1      # (+,+,-)
-                self.space_diag3[(x + y, y - z)] += 1      # (+,-,+)
-                self.space_diag4[(x + y, y + z)] += 1      # (+,-,-)
+                self.space_diag1[(x - y, x - z)] += 1      # (+1, +1, +1) direction
+                self.space_diag2[(x - y, x + z)] += 1      # (+1, +1, -1) direction
+                self.space_diag3[(x + y, x - z)] += 1      # (+1, -1, +1) direction
+                self.space_diag4[(x + y, x + z)] += 1      # (+1, -1, -1) direction
 
         self.all_lines = [
             self.x_lines,
@@ -205,14 +199,10 @@ class CounterAttackingQueensFast:
             (3, (x + old_height, y, 'alt') ),
             (4, (y - old_height, x) ),
             (4, (y + old_height, x, 'alt')),
-            # (5, (x - y, x - old_height)),
-            # (6, (x - y, x + old_height) ),
-            # (7, (x + y, x - old_height)),
-            # (8, (x + y, x + old_height)),
-            (5, (x - y, y - old_height)),          # 3D (+,+,+)
-            (6, (x - y, y + old_height)),          # 3D (+,+,-)
-            (7, (x + y, y - old_height)),          # 3D (+,-,+)
-            (8, (x + y, y + old_height)),          # 3D (+,-,-)
+            (5, (x - y, x - old_height)),
+            (6, (x - y, x + old_height) ),
+            (7, (x + y, x - old_height)),
+            (8, (x + y, x + old_height)),
         ]
         for idx, argument in elements_to_decrease:
             decrement_counter(idx, argument)
@@ -226,15 +216,10 @@ class CounterAttackingQueensFast:
             (3, (x + new_height, y, 'alt') ),
             (4, (y - new_height, x) ),
             (4, (y + new_height, x, 'alt')),
-            # (5, (x - y, x - new_height)),
-            # (6, (x - y, x + new_height) ),
-            # (7, (x + y, x - new_height)),
-            # (8, (x + y, x + new_height)),
-
-            (5, (x - y, y - new_height)),          # 3D (+,+,+)
-            (6, (x - y, y + new_height)),          # 3D (+,+,-)
-            (7, (x + y, y - new_height)),          # 3D (+,-,+)
-            (8, (x + y, y + new_height)),          # 3D (+,-,-)
+            (5, (x - y, x - new_height)),
+            (6, (x - y, x + new_height) ),
+            (7, (x + y, x - new_height)),
+            (8, (x + y, x + new_height)),
         ]
         for idx, element in elements_to_increase:
             increment_counter(idx, element)
