@@ -1,0 +1,17 @@
+Parameter,Value
+schedule,MH
+N,11
+B,20
+simulated_annealing,False
+cooling_scheme,geometric
+alpha,0.99
+linear_rate,0.0
+beta0,2.0
+final_beta,2.0
+move_kind,mixed
+move_size,1
+move_probs,"{'height_update': 0.8, 'swap': 0.2}"
+iterations,100001
+
+min_energy_per_chain,347,346,344,338,323,351,336,351,351,356,341,349,340,356,348,348,357,345,353,355
+final_energy_per_chain,347,346,344,338,323,351,336,351,351,356,341,349,340,356,348,348,357,345,353,355
