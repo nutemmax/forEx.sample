@@ -1,6 +1,6 @@
 import unittest
 
-from src.energyFunctions.countAttackingQueens import *
+from src.countAttackingQueens import *
 
 class TestSum(unittest.TestCase):
 
