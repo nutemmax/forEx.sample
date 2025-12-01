@@ -7,9 +7,17 @@ class Simulator:
         self.N = N
         SEED = 42
         np.random.seed(SEED)
-
     
-    def _apply_new_move(self, counter: CounterAttackingQueensFast, m):
+    def _initialize_state(self, space_size):
+        if space_size == "big":
+            return np.random.randint(low=0, high=self.N, size=(self.N, self.N))
+        
+        if space_size == "small":
+            state = np.arange(self.N).repeat(self.N)
+            np.random.shuffle(state)
+            return state.reshape(self.N, self.N)
+    
+    def _apply_new_move(self, counter: CounterAttackingQueensFast, alpha):
 
         def sample_edit_height():
             x = np.random.randint(low=0, high=self.N)
@@ -24,20 +32,32 @@ class Simulator:
             x2 = np.random.randint(low=0, high=self.N)
             counter.swap_heights(y1, x1, y2, x2)
 
-        if np.random.rand() < m:
+        if np.random.rand() < alpha:
             sample_edit_height()
         else:
             sample_swap()
 
     
-    def run_simulation(self, its, beta, m):
-        state = np.random.randint(low=0, high=self.N, size=(self.N, self.N))
+    def run_simulation(self,
+                its,
+                beta,
+                alpha,
+                init_space_size = "big",
+        ):
+        """
+        Run a simulation of the Markov Chain and returns the history of energy for each time step
+        
+        :param its: Number of iterations
+        :param alpha: probability of selecting edit_height as a move (1-alpha probability to use swap_queens instead)
+        :param init_space_size: select 'big' to keep the default generation, 
+            'small' to use a permutation with N queens for each layer.
+        """
+        state = self._initialize_state(init_space_size)
         counter = CounterAttackingQueensFast(state=state)
         history = [counter.compute_energy()]
 
         for _ in tqdm(range(its)):
-
-            self._apply_new_move(counter, m)
+            self._apply_new_move(counter, alpha)
             delta =  counter.compute_energy() - history[-1]
             ratio = np.exp(-beta * delta)
             threshold = min(1, ratio)
