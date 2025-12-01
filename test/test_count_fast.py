@@ -2,10 +2,7 @@ import unittest
 import random
 from copy import deepcopy
 
-from src.energy_correct import (
-    countAttackingQueensSlow,
-    CounterAttackingQueensFast
-)
+from src.energyFunctions.countAttackingQueens import *
 
 
 class TestCounterAttackingQueensFast(unittest.TestCase):

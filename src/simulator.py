@@ -1,5 +1,5 @@
 import numpy as np
-from src.countAttackingQueens import *
+from src.energyFunctions.countAttackingQueens import *
 from tqdm import tqdm
 
 class Simulator:

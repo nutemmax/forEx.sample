@@ -2,7 +2,7 @@ import unittest
 import random
 from copy import deepcopy
 
-from src.countAttackingQueens import *
+from src.energyFunctions.countAttackingQueens import *
 
 
 class TestAttackingQueensExtended(unittest.TestCase):
