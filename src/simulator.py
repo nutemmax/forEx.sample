@@ -5,6 +5,7 @@ from tqdm import tqdm
 class Simulator:
     def __init__(self, N = 11):
         self.N = N
+        self.cut_off_time = None
         SEED = 42
         np.random.seed(SEED)
     
@@ -52,11 +53,12 @@ class Simulator:
         :param init_space_size: select 'big' to keep the default generation, 
             'small' to use a permutation with N queens for each layer.
         """
+        self.cut_off_time = None
         state = self._initialize_state(init_space_size)
         counter = CounterAttackingQueensFast(state=state)
         history = [counter.compute_energy()]
 
-        for _ in tqdm(range(its)):
+        for i in tqdm(range(its)):
             self._apply_new_move(counter, alpha)
             delta =  counter.compute_energy() - history[-1]
             ratio = np.exp(-beta * delta)
@@ -66,4 +68,8 @@ class Simulator:
                 counter.revert_last_move()
                 
             history.append(counter.compute_energy())
+            
+            if history[-1] < 50 and self.cut_off_time is None:
+                self.cut_off_time = i
+
         return history
