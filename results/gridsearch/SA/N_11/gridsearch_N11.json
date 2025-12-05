@@ -1,0 +1,39 @@
+{
+  "N": 11,
+  "algorithm": "SA",
+  "cooling": "exponential",
+  "runs": [
+    {
+      "N": 11,
+      "B": 12,
+      "iterations": 1000000,
+      "beta0": 2,
+      "alpha": 1.001,
+      "update_interval": 1000,
+      "move_prob": 0.5,
+      "avg_final_energy": 64.33333333333333,
+      "std_final_energy": 54.459975109146804,
+      "min_final_energy": 0,
+      "max_final_energy": 116,
+      "num_converged": 5,
+      "prop_converged": 0.4166666666666667,
+      "mean_convergence_iter": 150194.6
+    },
+    {
+      "N": 11,
+      "B": 12,
+      "iterations": 1000000,
+      "beta0": 2,
+      "alpha": 1.001,
+      "update_interval": 5000,
+      "move_prob": 0.5,
+      "avg_final_energy": 45.416666666666664,
+      "std_final_energy": 53.8229479146416,
+      "min_final_energy": 0,
+      "max_final_energy": 115,
+      "num_converged": 7,
+      "prop_converged": 0.5833333333333334,
+      "mean_convergence_iter": 172351.57142857142
+    }
+  ]
+}
