@@ -1,0 +1,2 @@
+N,B,iterations,beta0,move_prob,avg_final_energy,std_final_energy,min_final_energy,max_final_energy,num_converged,prop_converged,mean_convergence_iter
+6,20,10000000,5.0,0.8,47.85,0.7921489758877429,47,50,0,0.0,
