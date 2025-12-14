@@ -9,6 +9,13 @@ __pycache__/
 # C extensions
 *.so
 
+# logs
+.log
+
+save_dir_MH/
+save_dir_SA/
+results/leaf/
+
 # Distribution / packaging
 .Python
 build/
