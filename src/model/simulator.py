@@ -27,6 +27,9 @@ class Simulator:
         self.N = N
         self.cut_off_time = None
 
+        self.best_found = None
+        self.best_energy = None
+
         # SA settings
         self.simulated_annealing = simulated_annealing
         self.cooling_schedule = cooling_schedule
@@ -132,5 +135,9 @@ class Simulator:
                             
             if history[-1] < 50 and self.cut_off_time is None:
                 self.cut_off_time = i
+            
+            if self.best_energy is None or history[-1] < self.best_energy:
+                self.best_energy = history[-1]
+                self.best_found = counter.state
 
         return history
