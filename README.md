@@ -180,9 +180,9 @@ MIT License
 
 ## Authors
 
-- Emma (@nutemmax)
-- Lorenzo (@MarognaLorenzo)
-- Dario (@SergoDario)
+- Emma Anastassova(@nutemmax)
+- Lorenzo Marogna (@MarognaLorenzo)
+- Dario Sergo (@SergoDario)
 
 ## References
 
