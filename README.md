@@ -180,7 +180,9 @@ MIT License
 
 ## Authors
 
-- Lorenzo (nutemmax)
+- Emma (@nutemmax)
+- Lorenzo (@MarognaLorenzo)
+- Dario (@SergoDario)
 
 ## References
 
